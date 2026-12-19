@@ -1,0 +1,99 @@
+# WES-Based Variant Prioritization and Brain cis-eQTL Exploration in Developmental Delay / Intellectual Disability
+
+> **Project type:** Bioinformatics research portfolio project  
+> **Focus:** Whole-exome sequencing (WES), variant annotation, candidate-gene prioritization, and tissue-specific cis-eQTL evidence  
+> **Current candidate genes:** `CNTN2`, `KDM1A`, and `NES`
+
+## Project overview
+
+Developmental delay (DD) and intellectual disability (ID) are genetically heterogeneous conditions. This project explores a WES-derived variant set from a publicly available DD/ID study and combines variant-effect annotations with brain-tissue expression quantitative trait locus (cis-eQTL) results from the Genotype-Tissue Expression (GTEx) project.
+
+The analysis has two complementary evidence layers:
+
+1. **Variant-level annotation:** candidate variants were annotated with Ensembl Variant Effect Predictor (VEP), and variants with predicted high/moderate impact were retained for downstream review.
+2. **Gene-level regulatory context:** GTEx Analysis V10 Single-Tissue cis-eQTL results were queried for three selected genes (`CNTN2`, `KDM1A`, and `NES`) using the GTEx Portal. The resulting CSV exports are included as supporting results.
+
+
+## Data sources
+
+### WES study and SRA record
+
+The WES data were selected from the study:
+
+- **Study:** *Genetic and phenotypic analysis of 225 Chinese children with developmental delay and/or intellectual disability using whole-exome sequencing*
+- **BioProject:** [PRJNA1067565](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1067565)
+- **SRA study:** [SRP485562](https://www.ncbi.nlm.nih.gov/sra?term=SRP485562)
+- **SRA experiment:** [SRX23373489](https://www.ncbi.nlm.nih.gov/sra/SRX23373489)
+- **Sample:** [SAMN39530655](https://www.ncbi.nlm.nih.gov/biosample/SAMN39530655)
+- **Run:** [SRR27706391](https://www.ncbi.nlm.nih.gov/sra/SRR27706391)
+- **Sample label reported in SRA:** patient 060-M
+
+The study publication describes 225 children with DD and/or ID, including seven phenotype subgroups. The cohort-level description must not be assumed to describe every feature of patient 060-M. Patient-specific phenotype details should only be added if they are explicitly available in the source metadata or publication supplements.
+
+### GTEx
+
+- **Resource:** [GTEx Portal – Adult GTEx downloads](https://gtexportal.org/home/downloads/adult-gtex)
+- **Release used:** GTEx Analysis V10
+- **Data type:** Single-Tissue cis-eQTL
+- **Portal interface used:** Single Tissue eQTL
+
+GTEx V10 provides tissue-specific eQTL associations. The GTEx release documentation reports **GRCh38/hg38** as the genome assembly for V10. The assembly and reference allele representation used for the VEP output should therefore be explicitly checked before making any variant-coordinate-level comparison with GTEx variant IDs.
+
+## Analysis workflow
+
+1. Obtain the selected WES run from the SRA record.
+2. Process and call variants using the upstream WES workflow.
+3. Annotate variants with Ensembl VEP.
+4. Filter the VEP output to obtain a candidate variant table.
+5. Review predicted consequences and gene symbols, with a focus on DD/ID-relevant neurodevelopmental candidates.
+6. Select `CNTN2`, `KDM1A`, and `NES` for exploratory brain cis-eQTL review.
+7. Query the GTEx V10 Single Tissue eQTL portal for each gene and export the returned results as CSV files.
+8. Summarize tissue distribution, reported p-values, and normalized effect sizes (NES) without treating gene-level eQTL evidence as proof that the WES variant is causal.
+
+This repository currently documents the analysis and provides the GTEx CSV exports. It does **not** contain a reproducible computational pipeline or scripts for the upstream read processing, variant calling, VEP annotation, or automated variant-to-eQTL matching.
+
+## Candidate-gene eQTL results
+
+The following summary was calculated directly from the three CSV exports included with this project. “Rows” refers to records in the exported CSV, not necessarily to unique independent signals. The exports contain the columns `Gencode Id`, `Gene Symbol`, `Variant Id`, `SNP Id`, `P-Value`, `NES`, and `Tissue`.
+
+| Candidate gene | Exported rows | Distinct GTEx variant IDs | Brain tissues represented | Minimum reported p-value |
+|---|---:|---:|---|---:|
+| `CNTN2` | 755 | 440 | Cerebellum; Cerebellar Hemisphere; Spinal cord (cervical c-1); Hippocampus; Cortex; Putamen (basal ganglia) | 2.2 × 10⁻¹² |
+| `KDM1A` | 1 | 1 | Cerebellum | 4.4 × 10⁻⁵ |
+| `NES` | 51 | 51 | Spinal cord (cervical c-1); Cerebellum; Hippocampus | 4.8 × 10⁻⁷ |
+
+### Interpretation notes
+
+- **CNTN2:** the export contains cis-eQTL records across six brain tissue labels, with the largest number of rows in cerebellar hemisphere and spinal cord. This indicates broad tissue representation in the exported results; it is not evidence that the patient's WES variant is the causal regulatory variant.
+- **KDM1A:** the export contains one cerebellum cis-eQTL record. This is limited evidence in terms of the number of records and should not be described as broad tissue support.
+- **NES:** the export contains 51 records across spinal cord, cerebellum, and hippocampus. The largest number of records is from spinal cord, followed by cerebellum.
+
+The `NES` column in GTEx exports denotes **normalized effect size**. It should not be confused with the gene symbol `NES` (Nestin).
+
+The reported p-values are reproduced from the portal exports. 
+## Repository contents
+
+
+├── README.md
+├── results/
+│   ├── CNTN2_st-eQTL.csv
+│   ├── KDM1A_st-eQTL.csv
+│   └── NES_st-eQTL.csv
+├── figures/
+│   └── (optional workflow diagram and result plots)
+└── references.md (optional)
+```
+
+
+
+## Limitations
+
+- The project currently focuses on three selected genes and is an exploratory analysis, not a comprehensive clinical interpretation of all filtered variants.
+- GTEx is an adult tissue resource. Adult brain cis-eQTL associations may not represent gene regulation during embryonic or childhood neurodevelopment.
+- A cis-eQTL association for a gene does not demonstrate that a separately identified coding variant in that gene alters expression.
+- Exact variant-level integration requires matching chromosome, position, REF, ALT, and genome assembly. Matching by gene symbol or proximity alone is insufficient.
+- Variant interpretation also requires transcript-aware annotation, population allele frequency, genotype/zygosity, inheritance model, segregation evidence where available, and phenotype concordance.
+- A predicted `frameshift_variant` or `stop_gained` consequence alone is not sufficient to classify a variant as pathogenic.
+- The available cohort description does not establish the detailed phenotype of patient 060-M; patient-specific clinical claims are intentionally not made here.
+- No scripts are currently supplied. The repository is a documented results/portfolio project rather than a fully reproducible pipeline.
+
