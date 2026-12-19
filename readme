@@ -79,10 +79,7 @@ The reported p-values are reproduced from the portal exports.
 │   ├── CNTN2_st-eQTL.csv
 │   ├── KDM1A_st-eQTL.csv
 │   └── NES_st-eQTL.csv
-├── figures/
-│   └── (optional workflow diagram and result plots)
-└── references.md (optional)
-```
+
 
 
 
